@@ -156,6 +156,8 @@
   }
 
   /** Detail page: on laptops the demo sits on the left (stays in view) and the details on the right. */
+  /** Small breathing orb beside the title, so the options below it fit on the first screen. */
+  const orbHead = (secs, info) => `<div class="orb-head"><div class="orb-mini" style="--dur:${secs}s"></div><div class="detail-title">${info}</div></div>`;
   const detailLayout = (media, info) => `<div class="detail-wrap"><div class="detail-media">${media}</div><div class="detail-info">${info}</div></div>`;
 
   /** First pose of a demo — decides which two angles read best. */
@@ -426,7 +428,7 @@
     const len = b.phases ? b.phases.reduce((a, p) => a + p[1], 0) : 0;
     const total = b.phases ? `One ${b.id === 'nadi' ? 'round (both sides)' : 'breath'} takes ${Math.round(len * 10) / 10} seconds.` : '';
     const reset = b.custom ? `<button type="button" class="link" data-bt-reset="${b.id}">Reset to recommended</button>` : '';
-    return section('Timing', reset) + `<div class="card time-card">${rows}</div><p class="small muted" style="margin:8px 0 0">${total} Saved for ${esc(b.name)} only. Keep it comfortable and never strain a hold.</p>`;
+    return section('Timing', reset) + `<div class="card time-card">${rows}</div><p class="small muted" style="margin:8px 0 0">${total} Saved for this technique only. Never strain a hold.</p>`;
   }
   function nudgeTiming(btn) {
     const b = Content.breath(btn.dataset.bt), key = btn.dataset.k, f = Content.breathFields(b).find((x) => x.key === key);
@@ -454,19 +456,24 @@
       : `<div class="pattern"><span><b>${b.pumps}</b> ${b.mode === 'pumps' ? 'snap exhales' : 'bellows breaths'}</span><span><b>${rest}s</b> rest</span><span><b>×${Content.pumpRounds(Object.assign({}, b, { rest }), mins)}</b> rounds</span></div>`;
     const roundBased = b.mode === 'pumps' || b.mode === 'bellows' || b.mode === 'power';
     const restHint = roundBased ? 'Natural breathing between rounds.' : b.stages ? 'A short pause as the rhythm changes.' : 'Optional pauses of natural breathing, about every 2 minutes.';
+    const secs = b.phases ? b.phases.reduce((a, p) => a + p[1], 0) : 8;
     return {
-      tab: 'breathe', title: b.name, accent: 'var(--breathe)', back: '#/breathe',
-      html: `
-      <div class="detail-stage" style="display:grid;place-items:center"><div style="display:grid;place-items:center"><div class="orb-demo" style="width:min(42vw,200px);height:min(42vw,200px);border-radius:50%;background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 40%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 55%, #000));animation:breathe ${b.phases ? b.phases.reduce((a, p) => a + p[1], 0) : 8}s ease-in-out infinite;box-shadow:0 0 50px color-mix(in srgb, var(--accent) 40%, transparent)"></div></div></div>
-      <div class="detail-title"><div class="eyebrow">${CAT_NAME[b.cat]} · ${esc(b.level)}</div><h1>${esc(b.name)}</h1>${b.sub ? `<div class="sk">${esc(b.sub)}</div>` : ''}<p>${esc(b.about)}</p></div>
-      ${section('Pattern')}${phasesHtml}
+      tab: 'breathe', title: b.name, accent: 'var(--breathe)', back: '#/breathe', wide: true,
+      html: `<div class="opt-wrap">
+      <div class="opt-head">${orbHead(secs, `<div class="eyebrow">${CAT_NAME[b.cat]} · ${esc(b.level)}</div><h1>${esc(b.name)}</h1>${b.sub ? `<div class="sk">${esc(b.sub)}</div>` : ''}`)}<p class="muted">${esc(b.about)}</p></div>
+      <div class="opt-main">
       ${timingCard(b)}
       ${fixed ? '' : section('Duration') + picker('bm_' + id, opts, mins, (v) => v + ' min')}
       ${section(roundBased ? 'Rest between rounds' : 'Rest breaks')}<p class="small muted" style="margin:-6px 0 10px">${restHint}</p>${picker('p:breathRest.' + id, Content.breathRestOptions(b), rest, restLabel)}
+      </div>
+      <div class="opt-more">
+      ${section('Pattern')}${phasesHtml}
       ${section('How to')}${listSteps(b.steps)}
       ${section('Benefits')}${listDots(b.benefits)}
       ${caution(b.caution)}
-      <div class="sticky-cta"><button class="btn btn-primary" ${start({ kind: 'breath', id: b.id, minutes: fixed ? undefined : mins, rest })}>${ICON.play} Start · ${fixed ? b.minutes : mins} min</button></div>`
+      </div>
+      <div class="sticky-cta"><button class="btn btn-primary" ${start({ kind: 'breath', id: b.id, minutes: fixed ? undefined : mins, rest })}>${ICON.play} Start · ${fixed ? b.minutes : mins} min</button></div>
+      </div>`
     };
   }
 
@@ -558,14 +565,14 @@
       html: detailLayout(stage('ex:' + e.id, { speed: true, cap: true }), `
       <div class="detail-title"><div class="eyebrow">${esc(e.level)}</div><h1>${esc(e.name)}</h1><p>${esc(e.muscles)}</p></div>
       ${e.hl.length ? '<div class="legend-hl" style="margin-top:10px"><i></i> Muscles worked are highlighted in the demo</div>' : ''}
-      ${section('How to do it')}${listSteps(e.steps)}
-      ${e.tips ? section('Form tips') + listDots(e.tips) : ''}
       ${section('Practice')}
       <div class="card" style="padding:4px 16px">
         <div class="field" style="display:block"><label>Time per set</label><div style="margin-top:8px">${picker('exSecs', [20, 30, 45, 60, 90, 120], secs, dur)}</div></div>
         <div class="field" style="display:block"><label>Sets</label><div style="margin-top:8px">${picker('p:exSets', [1, 2, 3, 4, 5], sets)}</div></div>
         ${sets > 1 ? `<div class="field" style="display:block"><label>Rest between sets</label><div style="margin-top:8px">${picker('p:exRest', [15, 30, 45, 60, 90], rest, (v) => v + 's')}</div></div>` : ''}
       </div>
+      ${section('How to do it')}${listSteps(e.steps)}
+      ${e.tips ? section('Form tips') + listDots(e.tips) : ''}
       <div class="sticky-cta"><button class="btn btn-primary" ${start({ kind: 'exercise', id: e.id, seconds: secs, sets, rest })}>${ICON.play} ${sets > 1 ? `${sets} × ${dur(secs)}` : 'Practice ' + dur(secs)}</button></div>`)
     };
   }
@@ -639,11 +646,11 @@
       tab: 'yoga', title: y.name, accent: 'var(--yoga)', back: '#/yoga', wide: true,
       html: detailLayout(stage('yogalive:' + y.id, { cap: !!y.flowFrames }), `
       <div class="detail-title"><div class="eyebrow">${esc(y.cat)} · ${esc(y.level)}</div><h1>${esc(y.name)}</h1><div class="sk">${esc(y.sk)}</div><p>“${esc(y.cue)}”</p></div>
+      ${section('Hold')}${picker('ps_' + id, opts, secs, (v) => v < 60 ? v + 's' : fmt(v))}
+      ${y.sides ? '<p class="small muted" style="margin-top:8px">Held on each side.</p>' : ''}
       ${section('How to')}${listSteps(y.steps)}
       ${section('Benefits')}${listDots(y.benefits)}
       ${caution(y.caution)}
-      ${section('Hold')}${picker('ps_' + id, opts, secs, (v) => v < 60 ? v + 's' : fmt(v))}
-      ${y.sides ? '<p class="small muted" style="margin-top:8px">Held on each side.</p>' : ''}
       <div class="sticky-cta"><button class="btn btn-primary" ${start({ kind: 'pose', id: y.id, seconds: secs })}>${ICON.play} Practice ${secs < 60 ? secs + 's' : fmt(secs)}${y.sides ? ' each side' : ''}</button></div>`)
     };
   }
@@ -689,8 +696,7 @@
     return {
       tab: 'mind', title: m.name, accent: 'var(--mind)', back: '#/mind',
       html: `
-      <div class="detail-stage" style="display:grid;place-items:center;background:radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--mind) 25%, var(--surface-2)), var(--surface-2))"><div style="display:grid;place-items:center"><div class="orb-demo" style="width:min(40vw,190px);height:min(40vw,190px);border-radius:50%;background:radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--accent) 40%, #fff), var(--accent) 55%, transparent 75%);animation:breathe 10s ease-in-out infinite"></div></div></div>
-      <div class="detail-title"><div class="eyebrow">${m.minutes} min · guided</div><h1>${esc(m.name)}</h1><p>${esc(m.about)}</p></div>
+      ${orbHead(10, `<div class="eyebrow">${m.minutes} min · guided</div><h1>${esc(m.name)}</h1><p>${esc(m.about)}</p>`)}
       ${section('Before you begin')}
       ${listDots(['Find a quiet spot and silence notifications.', 'Headphones make the voice and ambient sound more immersive.', m.ambient === 'rain' ? 'This session uses a soft rain-like sound bed.' : 'This session uses a soft ambient drone.', 'Voice guidance can be toggled from the speaker icon during the session.'])}
       <div class="sticky-cta"><button class="btn btn-primary" ${start({ kind: 'meditation', id: m.id })}>${ICON.play} Begin · ${m.minutes} min</button></div>`
@@ -716,8 +722,7 @@
     return Object.assign(base, {
       title: it.title,
       html: `
-      <div class="detail-stage" style="display:grid;place-items:center;background:radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--mind) 25%, var(--surface-2)), var(--surface-2))"><div style="display:grid;place-items:center"><div class="orb-demo" style="width:min(40vw,190px);height:min(40vw,190px);border-radius:50%;background:radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--accent) 40%, #fff), var(--accent) 55%, transparent 75%);animation:breathe 10s ease-in-out infinite"></div></div></div>
-      <div class="detail-title"><div class="eyebrow">${audioMin(it)} min · ${esc(Library.CATEGORIES[it.category] || 'Recorded')}</div><h1>${esc(it.title)}</h1>${it.guide ? `<div class="sk">with ${esc(it.guide)}</div>` : ''}${it.description ? `<p style="white-space:pre-line">${esc(it.description)}</p>` : ''}</div>
+      ${orbHead(10, `<div class="eyebrow">${audioMin(it)} min · ${esc(Library.CATEGORIES[it.category] || 'Recorded')}</div><h1>${esc(it.title)}</h1>${it.guide ? `<div class="sk">with ${esc(it.guide)}</div>` : ''}${it.description ? `<p style="white-space:pre-line">${esc(it.description)}</p>` : ''}`)}
       <div class="card dl-card" data-dl-card>
         <div style="flex:1;min-width:0"><b>${dl ? 'Available offline' : 'Listen offline'}</b><div class="small muted" data-dl-note>${dl ? 'Saved on this device' + (sizeMB ? ' · ' + sizeMB : '') : 'Download to play without a connection' + (sizeMB ? ' · ' + sizeMB : '')}</div><div class="st-progress" data-dl-prog hidden><i></i></div></div>
         ${dl ? `<button class="btn btn-sm" data-dl-remove="${it.id}">${ICON.trash} Remove</button>` : `<button class="btn btn-sm btn-primary" data-dl="${it.id}">${ICON.download} Download</button>`}

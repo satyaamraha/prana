@@ -445,7 +445,7 @@
     _loopCam(q, tOverride) {
       const a = this._angles(this.kf[0].K.v);
       const { P } = solve(q);
-      const seg = (this.kf && this.kf[this._seg || 0]) || null;
+      const k = this.kf[this._seg || 0], seg = k && k.key ? k : null; // single stills carry no planted joint
       const key = seg ? seg.key : ANCHOR[this.o.anchor] || 'hip', off = seg ? seg.off : [0, 0];
       return { P, cam: { th: tOverride != null ? tOverride : a.th, ph: a.ph, flip: !!this.o.flip, ox: off[0] - P[key][0], oz: off[1] - P[key][2] } };
     }

@@ -140,6 +140,17 @@ svg { display: block; }
   .detail-media .duo-pane > .fig-host { inset: 36px 10px 10px; }
   .detail-media .duo-lbl { top: 12px; left: 16px; font-size: 12px; }
   .detail-info > .detail-title:first-child { margin-top: 4px; }
+  /* breathing pages: about / how-to on the left, every option on the right */
+  .opt-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 48px; }
+  .opt-head { grid-area: 1 / 1; padding-top: 12px; }
+  .opt-more { grid-area: 2 / 1; }
+  .opt-main { grid-area: 1 / 2 / 3 / 3; padding-bottom: 84px; }
+  .opt-main > .section:first-child { margin-top: 0; }
+  .opt-main .section { margin-top: 12px; margin-bottom: 6px; }
+  .opt-main .time-row { padding: 4px 0; }
+  .opt-main .stepper button { height: 38px; }
+  .opt-wrap > .sticky-cta { grid-area: 1 / 2 / 3 / 3; align-self: end; }
+  .opt-head .orb-mini { width: 132px; height: 132px; }
 }
 /* Tab bar ----------------------------------------------------------------- */
 .tabbar {
@@ -332,6 +343,10 @@ svg { display: block; }
 .detail-stage.duo .stage-ui { inset: 6px 6px auto 6px; }
 .detail-stage.duo .speed-btn { height: 30px; min-width: 40px; font-size: 12.5px; }
 @media (max-width: 520px) { .detail-stage.duo { aspect-ratio: 1 / 0.86; padding: 10px; } .detail-stage.duo.solo { aspect-ratio: 4 / 3; } .duo-grid { gap: 8px; } }
+/* compact header: small orb beside the title */
+.orb-head { display: flex; align-items: center; gap: 16px; padding: 6px 0 10px; }
+.orb-head .detail-title { flex: 1; min-width: 0; }
+.orb-mini { flex: none; width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 40%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 55%, #000)); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent); animation: breathe var(--dur, 8s) ease-in-out infinite; }
 .detail-title h1 { font-size: 28px; font-weight: 760; letter-spacing: -.02em; }
 .detail-title .sk { color: var(--accent); font-weight: 650; font-style: italic; margin-top: 2px; }
 .detail-title p { color: var(--muted); margin-top: 8px; }
@@ -361,7 +376,7 @@ svg { display: block; }
 
 /* Per-technique breath timing */
 .time-card { padding: 4px 16px; }
-.time-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; font-weight: 650; }
+.time-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font-weight: 650; }
 .time-row + .time-row { border-top: 1px solid var(--line); }
 .stepper { display: flex; align-items: center; flex: none; }
 .stepper button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 22px; font-weight: 600; line-height: 1; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -684,7 +699,7 @@ svg { display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   .view-enter, .player, .summary .check { animation: none; }
-  .orb.rest, .med-orb::before, .med-orb::after, .onboard .orb-demo { animation-duration: 20s; }
+  .orb.rest, .med-orb::before, .med-orb::after, .orb-mini, .onboard .orb-demo { animation-duration: 20s; }
 }
 @media (max-height: 640px) {
   .pl-controls { padding: 8px 20px 12px; gap: 16px; }
