@@ -12,14 +12,14 @@
       id: 'box', name: 'Box Breathing', tag: 'Steady focus under pressure', cat: 'focus', level: 'Beginner', minutes: 4,
       phases: [['in', 4], ['hold', 4], ['out', 4], ['holdOut', 4]],
       about: 'Four equal sides — inhale, hold, exhale, hold. Used by athletes and first responders to stay composed and clear-headed.',
-      steps: ['Sit tall with relaxed shoulders. Breathe through your nose.', 'Inhale for 4 counts, filling the belly then the chest.', 'Hold gently for 4 — no strain in the throat.', 'Exhale smoothly for 4, then rest empty for 4.'],
+      steps: ['Sit tall with relaxed shoulders. Breathe through your nose.', 'Inhale for {in} counts, filling the belly then the chest.', 'Hold gently for {hold} — no strain in the throat.', 'Exhale smoothly for {out}.', 'Rest empty for {holdOut}.'],
       benefits: ['Calms the stress response', 'Sharpens attention', 'Steadies heart rate']
     },
     {
       id: '478', name: '4-7-8 Relaxing Breath', tag: 'A natural tranquilliser for sleep', cat: 'sleep', level: 'Beginner', minutes: 3,
       phases: [['in', 4], ['hold', 7], ['out', 8, 'Exhale — whoosh', 'Exhale through the mouth']],
       about: 'A long hold and an even longer exhale strongly activate the parasympathetic "rest and digest" system. Great in bed or before a stressful moment.',
-      steps: ['Rest the tip of your tongue behind your upper front teeth.', 'Inhale quietly through the nose for 4.', 'Hold for 7.', 'Exhale through the mouth with a soft whoosh for 8.'],
+      steps: ['Rest the tip of your tongue behind your upper front teeth.', 'Inhale quietly through the nose for {in}.', 'Hold for {hold}.', 'Exhale through the mouth with a soft whoosh for {out}.'],
       benefits: ['Helps you fall asleep', 'Eases anxiety', 'Slows a racing mind'],
       caution: 'Light-headedness is common at first. Start with 4 cycles and build up.'
     },
@@ -27,7 +27,7 @@
       id: 'coherent', name: 'Coherent Breathing', tag: 'Resonance breathing for balance', cat: 'balance', level: 'Beginner', minutes: 5,
       phases: [['in', 5.5], ['out', 5.5]],
       about: 'About 5.5 breaths per minute — the "resonant" rate at which heart-rate variability peaks. Smooth, equal, and effortless.',
-      steps: ['Breathe through the nose, softly and silently.', 'Inhale for 5.5 seconds, letting the belly expand.', 'Exhale for 5.5 seconds without pausing.', 'Let one breath roll into the next like a wave.'],
+      steps: ['Breathe through the nose, softly and silently.', 'Inhale for {in} seconds, letting the belly expand.', 'Exhale for {out} seconds, just as softly.', 'Let one breath roll into the next like a wave.'],
       benefits: ['Raises heart-rate variability', 'Balances mood', 'Improves emotional regulation']
     },
     {
@@ -41,7 +41,7 @@
       id: 'nadi', name: 'Nadi Shodhana', sub: 'Alternate Nostril Breathing', tag: 'Balance the left and right', cat: 'balance', level: 'Beginner', minutes: 5,
       phases: [['in', 4, 'Inhale left'], ['hold', 4], ['out', 6, 'Exhale right'], ['in', 4, 'Inhale right'], ['hold', 4], ['out', 6, 'Exhale left']],
       about: 'A classic pranayama that alternates the flow of breath between nostrils, traditionally used to balance the nervous system before meditation.',
-      steps: ['Sit tall. Rest your left hand on your knee.', 'Use the right thumb to close the right nostril, ring finger for the left.', 'Inhale left, close both and hold, exhale right.', 'Inhale right, hold, exhale left. That is one round.'],
+      steps: ['Sit tall. Rest your left hand on your knee.', 'Use the right thumb to close the right nostril, ring finger for the left.', 'Inhale left, then exhale right. If you use a hold, close both nostrils for it.', 'Inhale right, then exhale left. That is one round.'],
       benefits: ['Calms and centres', 'Improves focus', 'Prepares for meditation'],
       caution: 'Skip the holds if you are pregnant or have high blood pressure.'
     },
@@ -63,14 +63,14 @@
       id: 'extended', name: 'Extended Exhale', tag: 'Downshift after a hard day', cat: 'calm', level: 'Beginner', minutes: 4,
       phases: [['in', 4], ['out', 7]],
       about: 'Making the exhale longer than the inhale slows the heart and signals safety to the nervous system. Simple and effective anywhere.',
-      steps: ['Inhale through the nose for 4.', 'Exhale slowly through the nose or pursed lips for 7.', 'Keep shoulders loose, jaw unclenched.'],
+      steps: ['Inhale through the nose for {in}.', 'Exhale slowly through the nose or pursed lips for {out}.', 'Keep shoulders loose, jaw unclenched.'],
       benefits: ['Lowers heart rate', 'Eases tension', 'Easy to do anywhere']
     },
     {
       id: 'triangle', name: 'Triangle Breathing', tag: 'Gentle focus primer', cat: 'focus', level: 'Beginner', minutes: 3,
       phases: [['in', 4], ['hold', 4], ['out', 4]],
       about: 'Three equal sides — a softer cousin of box breathing that is easy for beginners.',
-      steps: ['Inhale for 4.', 'Hold for 4.', 'Exhale for 4.'],
+      steps: ['Inhale for {in}.', 'Hold for {hold}.', 'Exhale for {out}.'],
       benefits: ['Builds breath control', 'Improves concentration']
     },
     {
@@ -100,7 +100,7 @@
       id: 'power', name: 'Power Breathing Rounds', tag: 'Breath work + retention', cat: 'energy', level: 'Advanced', minutes: 11,
       mode: 'power', breaths: 30, rounds: 3,
       about: '30 deep, rhythmic breaths, then exhale and hold empty for as long as is comfortable, then a recovery breath held for 15 seconds. Your retention times are recorded.',
-      steps: ['Sit or lie down somewhere safe.', 'Take 30 full breaths: belly, chest, then let go.', 'After the last exhale, hold empty. Tap the button when you need to breathe.', 'Take a deep recovery breath and hold for 15 seconds.'],
+      steps: ['Sit or lie down somewhere safe.', 'Take 30 full breaths: belly, chest, then let go.', 'After the last exhale, hold empty. Tap the button when you need to breathe.', 'Take a deep recovery breath and hold for {hold} seconds.'],
       benefits: ['Energy and alertness', 'Builds CO₂ tolerance', 'Trains calm under discomfort'],
       caution: 'Never practise in or near water, while driving, or standing. Tingling and light-headedness are normal; stop if you feel unwell. Not for pregnancy, epilepsy, or heart conditions.'
     }
@@ -113,6 +113,70 @@
   }
 
   const restSeg = (d, sub) => ({ k: 'rest', d, label: 'Rest', sub: sub || 'Breathe naturally. The next round starts soon.', isRest: true });
+
+  // ---------------------------------------------------------------------------
+  // Timings the user can choose, separately for each technique
+  // (saved in settings.prefs.breathTime[id]; anything not saved uses the defaults above)
+  // ---------------------------------------------------------------------------
+  const r1 = (v) => Math.round(v * 10) / 10;
+  /** Adjustable timings of one technique: [{key, label, min, max, step, def}] (a hold of 0 = no hold). */
+  function breathFields(b) {
+    const F = (key, label, def, min, max, step) => ({ key, label, def, min, max, step });
+    if (b.mode === 'pumps') return [F('out', 'Exhale (each snap)', b.pumpSec / 2, 0.2, 3, 0.1), F('in', 'Inhale (release)', b.pumpSec / 2, 0.2, 3, 0.1)];
+    if (b.mode === 'bellows') return [F('in', 'Inhale', b.pumpSec / 2, 0.2, 3, 0.1), F('out', 'Exhale', b.pumpSec / 2, 0.2, 3, 0.1)];
+    if (b.mode === 'power') return [F('in', 'Inhale', 1.7, 1, 5, 0.1), F('out', 'Let go', 1.5, 1, 5, 0.1), F('hold', 'Recovery hold', 15, 5, 60, 5)];
+    if (b.stages) {
+      const at = (i, k) => b.stages[i].phases.find((p) => p[0] === k)[1];
+      return [F('in', 'Inhale', at(0, 'in'), 2, 20, 1), F('out', 'Exhale at the start', at(0, 'out'), 2, 40, 1), F('outEnd', 'Exhale at the end', at(b.stages.length - 1, 'out'), 2, 40, 1)];
+    }
+    const def = (k) => (b.phases.find((p) => p[0] === k) || [k, 0])[1];
+    const step = b.phases.some((p) => p[1] % 1) ? 0.5 : 1;
+    if (def('in2')) return [F('in', 'Inhale', def('in'), 1, 10, step), F('in2', 'Second sip', def('in2'), 0.5, 4, step), F('out', 'Exhale', def('out'), 2, 30, step)];
+    return [F('in', 'Inhale', def('in'), 2, 20, step), F('hold', 'Hold after inhale', def('hold'), 0, 60, step),
+      F('out', 'Exhale', def('out'), 2, 40, step), F('holdOut', 'Hold after exhale', def('holdOut'), 0, 60, step)];
+  }
+  function breathTimes(b, saved) {
+    const t = {};
+    for (const f of breathFields(b)) {
+      const v = saved && saved[f.key] != null && isFinite(saved[f.key]) ? +saved[f.key] : f.def;
+      t[f.key] = r1(Math.min(f.max, Math.max(f.min, v)));
+    }
+    if (t.outEnd != null) t.outEnd = Math.max(t.out, t.outEnd); // the exhale only ever grows
+    return t;
+  }
+  const pumpRound = (b, rest) => 3 + b.pumps * (b.pumpIn + b.pumpOut) + 4 + rest;
+  /** The technique with the user's own timings applied. */
+  function timedBreath(b) {
+    const all = (Store.data.settings.prefs || {}).breathTime || {};
+    const t = breathTimes(b, all[b.id]);
+    const c = Object.assign({}, b, { times: t, custom: breathFields(b).some((f) => t[f.key] !== r1(f.def)) });
+    if (b.phases) {
+      c.phases = [];
+      for (const [k, , label, say] of b.phases) {
+        if (k === 'hold' || k === 'holdOut') continue; // re-added below, after every inhale / exhale
+        c.phases.push([k, t[k], label, say]);
+        if (k === 'in' && t.hold) c.phases.push(['hold', t.hold]);
+        if (k === 'out' && t.holdOut) c.phases.push(['holdOut', t.holdOut]);
+      }
+    } else if (b.stages) {
+      const last = b.stages.length - 1;
+      c.stages = b.stages.map((s, i) => ({ minutes: s.minutes, phases: [['in', t.in], ['out', Math.round(t.out + (t.outEnd - t.out) * i / last)]] }));
+    } else if (b.mode === 'power') {
+      c.minutes = Math.round(b.minutes + b.rounds * (b.breaths * (t.in - 1.7 + t.out - 1.5) + t.hold - 15) / 60);
+    } else {
+      c.pumpIn = t.in; c.pumpOut = t.out;
+    }
+    // instructions quote the chosen counts; lines about a hold that is switched off are dropped
+    c.steps = b.steps.filter((s) => !/\{(\w+)\}/.test(s) || t[s.match(/\{(\w+)\}/)[1]] > 0).map((s) => s.replace(/\{(\w+)\}/g, (_, k) => t[k]));
+    if (b.phases && t.hold && !b.phases.some((p) => p[0] === 'hold')) c.steps.push(`After each inhale, hold gently for ${t.hold}.`);
+    if (b.phases && t.holdOut && !b.phases.some((p) => p[0] === 'holdOut')) c.steps.push(`After each exhale, rest empty for ${t.holdOut}.`);
+    return c;
+  }
+  /** Rounds that fit the chosen minutes (slower pumping = fewer rounds). */
+  function pumpRounds(b, minutes) {
+    const usual = 3 + b.pumps * b.pumpSec + 4 + b.rest;
+    return Math.max(1, Math.round(b.rounds * ((minutes || b.minutes) / b.minutes) * (b.pumpIn ? usual / pumpRound(b, b.rest) : 1)));
+  }
 
   /** opts.rest: seconds of natural breathing between rounds (0 = continuous). */
   function buildBreath(b, minutes, opts = {}) {
@@ -132,17 +196,17 @@
     }
     if (b.mode === 'pumps' || b.mode === 'bellows') {
       if (rest != null) b = Object.assign({}, b, { rest: Math.max(10, rest) });
-      const rounds = Math.max(1, Math.round(b.rounds * ((minutes || b.minutes) / b.minutes)));
+      const rounds = pumpRounds(b, minutes);
+      const tIn = b.pumpIn || b.pumpSec / 2, tOut = b.pumpOut || b.pumpSec / 2;
       for (let r = 1; r <= rounds; r++) {
         segs.push({ k: 'in', d: 3, label: 'Deep breath in', sub: `Round ${r} of ${rounds}`, cycle: r });
         for (let i = 0; i < b.pumps; i++) {
-          const half = b.pumpSec / 2;
           if (b.mode === 'pumps') {
-            segs.push({ k: 'pumpOut', d: half, label: b.pumpLabel, quiet: true, cycle: r, pump: i + 1, of: b.pumps });
-            segs.push({ k: 'pumpIn', d: half, label: 'Release', quiet: true, cycle: r, pump: i + 1, of: b.pumps });
+            segs.push({ k: 'pumpOut', d: tOut, label: b.pumpLabel, quiet: true, cycle: r, pump: i + 1, of: b.pumps });
+            segs.push({ k: 'pumpIn', d: tIn, label: 'Release', quiet: true, cycle: r, pump: i + 1, of: b.pumps });
           } else {
-            segs.push({ k: 'pumpIn', d: half, label: 'In', quiet: true, cycle: r, pump: i + 1, of: b.pumps });
-            segs.push({ k: 'pumpOut', d: half, label: 'Out', quiet: true, cycle: r, pump: i + 1, of: b.pumps });
+            segs.push({ k: 'pumpIn', d: tIn, label: 'In', quiet: true, cycle: r, pump: i + 1, of: b.pumps });
+            segs.push({ k: 'pumpOut', d: tOut, label: 'Out', quiet: true, cycle: r, pump: i + 1, of: b.pumps });
           }
         }
         segs.push({ k: 'out', d: 4, label: 'Exhale fully', cycle: r });
@@ -151,15 +215,15 @@
       return segs;
     }
     if (b.mode === 'power') {
-      const rounds = b.rounds;
+      const rounds = b.rounds, t = b.times || breathTimes(b);
       for (let r = 1; r <= rounds; r++) {
         for (let i = 0; i < b.breaths; i++) {
-          segs.push({ k: 'in', d: 1.7, label: 'In', quiet: i > 0, cycle: r, pump: i + 1, of: b.breaths, sub: `Round ${r} · breath ${i + 1} of ${b.breaths}` });
-          segs.push({ k: 'out', d: 1.5, label: 'Let go', quiet: true, cycle: r, pump: i + 1, of: b.breaths, sub: `Round ${r} · breath ${i + 1} of ${b.breaths}` });
+          segs.push({ k: 'in', d: t.in, label: 'In', quiet: i > 0, cycle: r, pump: i + 1, of: b.breaths, sub: `Round ${r} · breath ${i + 1} of ${b.breaths}` });
+          segs.push({ k: 'out', d: t.out, label: 'Let go', quiet: true, cycle: r, pump: i + 1, of: b.breaths, sub: `Round ${r} · breath ${i + 1} of ${b.breaths}` });
         }
         segs.push({ k: 'free', label: 'Hold empty', scale: 0.42, rec: 'powerHold', sub: 'Exhale and hold. Relax everything. Tap when you need to breathe.', cycle: r });
         segs.push({ k: 'in', d: 2.5, label: 'Recovery breath', sub: 'Big breath in…', cycle: r });
-        segs.push({ k: 'hold', d: 15, label: 'Hold', sub: 'Hold the recovery breath.', cycle: r });
+        segs.push({ k: 'hold', d: t.hold, label: 'Hold', sub: 'Hold the recovery breath.', cycle: r });
         segs.push({ k: 'out', d: 3, label: 'Release', cycle: r });
         if (r < rounds) segs.push({ k: 'rest', d: rest != null ? Math.max(5, rest) : 15, label: 'Rest', sub: `Breathe normally. Round ${r + 1} starts soon.`, cycle: r, isRest: true });
       }
@@ -602,6 +666,6 @@
     flow: (id) => FLOWS.find((f) => f.id === id),
     program: (id) => PROGRAMS.find((p) => p.id === id),
     yoga: yogaById,
-    buildBreath, breathRestDefault, breathRestOptions, workoutSeconds, flowSeconds, suryaSteps, todayPlan
+    buildBreath, breathFields, breathTimes, timedBreath, pumpRounds, breathRestDefault, breathRestOptions, workoutSeconds, flowSeconds, suryaSteps, todayPlan
   };
 })();

@@ -103,8 +103,8 @@
   /** Remembered rest/timing preferences (synced with the account). */
   function PF() {
     const s = S();
-    s.prefs = Object.assign({ wk: {}, breathRest: {}, flowPause: 5, suryaRest: 15, suryaPace: 5, exSets: 3, exRest: 30 }, s.prefs || {});
-    s.prefs.wk = s.prefs.wk || {}; s.prefs.breathRest = s.prefs.breathRest || {};
+    s.prefs = Object.assign({ wk: {}, breathRest: {}, breathTime: {}, flowPause: 5, suryaRest: 15, suryaPace: 5, exSets: 3, exRest: 30 }, s.prefs || {});
+    s.prefs.wk = s.prefs.wk || {}; s.prefs.breathRest = s.prefs.breathRest || {}; s.prefs.breathTime = s.prefs.breathTime || {};
     return s.prefs;
   }
   function setPref(path, val) {
@@ -134,7 +134,7 @@
   const listSteps = (arr) => `<ol class="list-steps">${arr.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
   const listDots = (arr) => `<ul class="list-dots">${arr.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`;
   const caution = (t) => t ? `<div class="caution" style="margin-top:14px">${ICON.alert}<div>${esc(t)}</div></div>` : '';
-  const patternText = (b) => b.phases ? b.phases.map((p) => p[1]).join(' · ') : b.stages ? '4·4 → 4·8' : b.mode === 'power' ? '30 breaths + hold' : `${b.pumps} pumps × ${b.rounds}`;
+  const patternText = (b) => b.phases ? b.phases.map((p) => p[1]).join(' · ') : b.stages ? `${b.stages[0].phases.map((p) => p[1]).join('·')} → ${b.stages[b.stages.length - 1].phases.map((p) => p[1]).join('·')}` : b.mode === 'power' ? '30 breaths + hold' : `${b.pumps} pumps × ${b.rounds}`;
 
   // Live demo figures on the current page (they follow the camera / speed controls).
   let liveFigs = [], liveGroups = [];
@@ -398,7 +398,7 @@
     if (st.breatheTab === 'ex') {
       const cats = ['all', 'calm', 'focus', 'energy', 'sleep', 'balance'];
       const chips = `<div class="chips" data-chips="breatheCat">${cats.map((c) => `<button class="chip ${st.breatheCat === c ? 'active' : ''}" data-v="${c}">${c === 'all' ? 'All' : ICON[CAT_ICON[c]] + CAT_NAME[c]}</button>`).join('')}</div>`;
-      const list = Content.BREATHS.filter((b) => st.breatheCat === 'all' || b.cat === st.breatheCat)
+      const list = Content.BREATHS.filter((b) => st.breatheCat === 'all' || b.cat === st.breatheCat).map(Content.timedBreath)
         .map((b) => sCard({ href: '#/breathe/' + b.id, icon: CAT_ICON[b.cat], title: b.name, sub: b.sub ? `${b.sub} — ${b.tag}` : b.tag, meta: [{ t: CAT_NAME[b.cat], accent: true }, { t: b.minutes + ' min', icon: 'clock' }, { t: patternText(b) }] })).join('');
       body = chips + '<div style="margin-top:12px">' + list + '</div>';
     } else {
@@ -415,18 +415,43 @@
     };
   }
 
+  const secText = (v) => (v ? `${v} s` : 'None');
+  /** Inhale / hold / exhale steppers for one technique. */
+  function timingCard(b) {
+    const rows = Content.breathFields(b).map((f) => {
+      const v = b.times[f.key];
+      const btn = (d, sign, word, off) => `<button type="button" data-bt="${b.id}" data-k="${f.key}" data-d="${d}" aria-label="${word} ${esc(f.label.toLowerCase())}" ${off ? 'disabled' : ''}>${sign}</button>`;
+      return `<div class="time-row"><span>${esc(f.label)}</span><div class="stepper">${btn(-1, '−', 'Shorten', v <= f.min)}<output data-btv="${f.key}">${secText(v)}</output>${btn(1, '+', 'Lengthen', v >= f.max)}</div></div>`;
+    }).join('');
+    const len = b.phases ? b.phases.reduce((a, p) => a + p[1], 0) : 0;
+    const total = b.phases ? `One ${b.id === 'nadi' ? 'round (both sides)' : 'breath'} takes ${Math.round(len * 10) / 10} seconds.` : '';
+    const reset = b.custom ? `<button type="button" class="link" data-bt-reset="${b.id}">Reset to recommended</button>` : '';
+    return section('Timing', reset) + `<div class="card time-card">${rows}</div><p class="small muted" style="margin:8px 0 0">${total} Saved for ${esc(b.name)} only. Keep it comfortable and never strain a hold.</p>`;
+  }
+  function nudgeTiming(btn) {
+    const b = Content.breath(btn.dataset.bt), key = btn.dataset.k, f = Content.breathFields(b).find((x) => x.key === key);
+    const t = Content.timedBreath(b).times;
+    const v = Math.round(Math.min(f.max, Math.max(f.min, t[key] + f.step * +btn.dataset.d)) * 10) / 10;
+    if (v === t[key]) return;
+    t[key] = v;
+    PF().breathTime[b.id] = Content.breathTimes(b, t);
+    Store.save();
+    const out = $(`[data-btv="${key}"]`, view); if (out) out.textContent = secText(PF().breathTime[b.id][key]);
+  }
+
   function breathDetail(id) {
-    const b = Content.breath(id); if (!b) return notFound();
+    const base = Content.breath(id); if (!base) return notFound();
+    const b = Content.timedBreath(base);
     const fixed = !!(b.mode === 'power');
     const mins = st['bm_' + id] || b.minutes;
-    const phasesHtml = b.phases ? `<div class="pattern">${b.phases.map(([k, d, l]) => `<span><b>${d}s</b> ${esc(l || { in: 'Inhale', in2: 'Sip', hold: 'Hold', out: 'Exhale', holdOut: 'Hold empty' }[k])}</span>`).join('')}</div>`
-      : b.stages ? `<div class="pattern">${b.stages.map((s) => `<span><b>${s.minutes}m</b> ${s.phases.map((p) => p[1]).join('-')}</span>`).join('')}</div>`
-      : b.mode === 'power' ? `<div class="pattern"><span><b>30</b> deep breaths</span><span><b>∞</b> empty hold</span><span><b>15s</b> recovery hold</span><span><b>×3</b> rounds</span></div>`
-      : `<div class="pattern"><span><b>${b.pumps}</b> ${b.mode === 'pumps' ? 'snap exhales' : 'bellows breaths'}</span><span><b>${b.rest}s</b> rest</span><span><b>×${b.rounds}</b> rounds</span></div>`;
     const opts = b.mode === 'pumps' || b.mode === 'bellows' ? [2, 4, 6] : b.stages ? [5, 8, 12] : [1, 2, 3, 5, 10, 15];
     if (!opts.includes(mins) && !fixed) opts.push(mins), opts.sort((a, c) => a - c);
     const savedRest = PF().breathRest[id];
     const rest = savedRest != null ? savedRest : Content.breathRestDefault(b);
+    const phasesHtml = b.phases ? `<div class="pattern">${b.phases.map(([k, d, l]) => `<span><b>${d}s</b> ${esc(l || { in: 'Inhale', in2: 'Sip', hold: 'Hold', out: 'Exhale', holdOut: 'Hold empty' }[k])}</span>`).join('')}</div>`
+      : b.stages ? `<div class="pattern">${b.stages.map((s) => `<span><b>${s.minutes}m</b> ${s.phases.map((p) => p[1]).join('-')}</span>`).join('')}</div>`
+      : b.mode === 'power' ? `<div class="pattern"><span><b>30</b> deep breaths</span><span><b>∞</b> empty hold</span><span><b>${b.times.hold}s</b> recovery hold</span><span><b>×3</b> rounds</span></div>`
+      : `<div class="pattern"><span><b>${b.pumps}</b> ${b.mode === 'pumps' ? 'snap exhales' : 'bellows breaths'}</span><span><b>${rest}s</b> rest</span><span><b>×${Content.pumpRounds(Object.assign({}, b, { rest }), mins)}</b> rounds</span></div>`;
     const roundBased = b.mode === 'pumps' || b.mode === 'bellows' || b.mode === 'power';
     const restHint = roundBased ? 'Natural breathing between rounds.' : b.stages ? 'A short pause as the rhythm changes.' : 'Optional pauses of natural breathing, about every 2 minutes.';
     return {
@@ -435,6 +460,7 @@
       <div class="detail-stage" style="display:grid;place-items:center"><div style="display:grid;place-items:center"><div class="orb-demo" style="width:min(42vw,200px);height:min(42vw,200px);border-radius:50%;background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 40%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 55%, #000));animation:breathe ${b.phases ? b.phases.reduce((a, p) => a + p[1], 0) : 8}s ease-in-out infinite;box-shadow:0 0 50px color-mix(in srgb, var(--accent) 40%, transparent)"></div></div></div>
       <div class="detail-title"><div class="eyebrow">${CAT_NAME[b.cat]} · ${esc(b.level)}</div><h1>${esc(b.name)}</h1>${b.sub ? `<div class="sk">${esc(b.sub)}</div>` : ''}<p>${esc(b.about)}</p></div>
       ${section('Pattern')}${phasesHtml}
+      ${timingCard(b)}
       ${fixed ? '' : section('Duration') + picker('bm_' + id, opts, mins, (v) => v + ' min')}
       ${section(roundBased ? 'Rest between rounds' : 'Rest breaks')}<p class="small muted" style="margin:-6px 0 10px">${restHint}</p>${picker('p:breathRest.' + id, Content.breathRestOptions(b), rest, restLabel)}
       ${section('How to')}${listSteps(b.steps)}
@@ -1579,6 +1605,15 @@
     }
     const dlr = e.target.closest('[data-dl-remove]');
     if (dlr) { const it = Library.get(dlr.dataset.dlRemove); if (it) Library.removeDownload(it).then(() => { toast('Removed from this device'); render(true); }); return; }
+    const bt = e.target.closest('[data-bt]');
+    if (bt) {
+      if (btHeld) btHeld = false; else nudgeTiming(bt);
+      render(true);
+      const again = $(`[data-bt][data-k="${bt.dataset.k}"][data-d="${bt.dataset.d}"]`, view); if (again) again.focus({ preventScroll: true });
+      return;
+    }
+    const btr = e.target.closest('[data-bt-reset]');
+    if (btr) { delete PF().breathTime[btr.dataset.btReset]; Store.save(); render(true); toast('Back to the recommended timing'); return; }
     const rw = e.target.closest('[data-reset-wk]');
     if (rw) { delete PF().wk[rw.dataset.resetWk]; Store.save(); render(true); return; }
     const seg = e.target.closest('[data-seg] button');
@@ -1596,6 +1631,18 @@
       render(true);
     }
   });
+
+  // Press and hold − / + on a timing to run through the values quickly.
+  let btHeld = false, btTimer = 0;
+  view.addEventListener('pointerdown', (e) => {
+    const bt = e.target.closest('[data-bt]');
+    clearTimeout(btTimer); btHeld = false;
+    if (!bt || bt.disabled) return;
+    const run = () => { btHeld = true; nudgeTiming(bt); btTimer = setTimeout(run, 110); };
+    btTimer = setTimeout(run, 450);
+  });
+  const btStop = (e) => { clearTimeout(btTimer); if (e.type === 'pointercancel' && btHeld) { btHeld = false; render(true); } };
+  for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, btStop);
 
   $('#backBtn').addEventListener('click', () => {
     if (navCount > 1) history.back();

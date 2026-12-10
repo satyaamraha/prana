@@ -241,9 +241,10 @@
     /** Say the number shown in the orb as it ticks down ("Breathe in… three, two, one"). */
     countAloud(s, before) {
       if (s.quiet || s.pump || Store.data.settings.countAloud === false) return;
-      if (!COUNTED.has(s.k) || !(s.d >= 3 && s.d <= 16)) return;
+      if (!COUNTED.has(s.k) || s.d < 3) return;
       const shown = (t) => Math.ceil(s.d - t - 0.001);
       const now = shown(this.segT);
+      if (s.d > 16 && now > 10) return; // long holds: only the last ten
       if (now < shown(before) && now >= 1 && this.segT >= Math.max(0.9, this.sayUntil || 0)) Sound.speak(NUM_WORD[now] || String(now), { rate: 1.05 });
     }
     render() {
@@ -797,7 +798,7 @@
 
   function describe(desc) {
     switch (desc.kind) {
-      case 'breath': { const b = Content.breath(desc.id); return { title: b.name, sub: `${desc.minutes || b.minutes} min · ${b.tag}`, cat: 'breathe', icon: 'wind', href: '#/breathe/' + b.id, min: desc.minutes || b.minutes }; }
+      case 'breath': { const b = Content.timedBreath(Content.breath(desc.id)); return { title: b.name, sub: `${desc.minutes || b.minutes} min · ${b.tag}`, cat: 'breathe', icon: 'wind', href: '#/breathe/' + b.id, min: desc.minutes || b.minutes }; }
       case 'challenge': { const c = Content.challenge(desc.id); return { title: c.name, sub: `~${c.minutes} min · ${c.tag}`, cat: 'challenge', icon: c.icon, href: '#/challenge/' + c.id, min: c.minutes }; }
       case 'workout': {
         const base = desc.custom || Content.workout(desc.id);
@@ -825,7 +826,7 @@
     let s;
     switch (desc.kind) {
       case 'breath': {
-        const b = Content.breath(desc.id);
+        const b = Content.timedBreath(Content.breath(desc.id));
         const savedRest = prefs().breathRest && prefs().breathRest[b.id];
         const rest = desc.rest != null ? desc.rest : (savedRest != null ? savedRest : Content.breathRestDefault(b));
         s = new BreathSession({ title: o.title || b.name, cat: 'breathe', kind: 'breath', ref: b.id, segs: Content.buildBreath(b, desc.minutes, { rest }), onDone });

@@ -10,7 +10,7 @@
       goal: 10, voiceURI: '', theme: 'auto', reminder: '07:30',
       view: 'auto', pip: true,  // demo camera angle; second angle in the player
       // remembered rest & timing choices
-      prefs: { wk: {}, breathRest: {}, flowPause: 5, suryaRest: 15, suryaPace: 5, exSets: 3, exRest: 30 }
+      prefs: { wk: {}, breathRest: {}, breathTime: {}, flowPause: 5, suryaRest: 15, suryaPace: 5, exSets: 3, exRest: 30 }
     },
     log: [],        // [{id, at, day, kind, ref, title, sec, cat}]
     pbs: {},        // key -> {v, at}
