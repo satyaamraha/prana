@@ -216,8 +216,10 @@
         if (s.k === 'in' || s.k === 'in2') Sound.breath('in', s.d);
         else if (s.k === 'out') Sound.breath('out', s.d);
         else if (s.k === 'hold' || s.k === 'holdOut' || s.k === 'free') Sound.ding();
-        const say = (s.k === 'rest' || s.k === 'free') && s.sub ? `${s.label}. ${s.sub}` : s.label;
+        const name = s.say || s.label || '';
+        const say = (s.k === 'rest' || s.k === 'free') && s.sub ? `${name}. ${s.sub}` : name;
         if ((s.d || 99) >= 2 || s.k === 'free') Sound.speak(say, { rate: 0.92 });
+        this.sayUntil = say.length / 13; // rough seconds the voice needs; counting waits for it
       } else if (s.k === 'pumpOut' || (s.k === 'out' && s.pump)) {
         Sound.tick();
       }
@@ -242,7 +244,7 @@
       if (!COUNTED.has(s.k) || !(s.d >= 3 && s.d <= 16)) return;
       const shown = (t) => Math.ceil(s.d - t - 0.001);
       const now = shown(this.segT);
-      if (now < shown(before) && now >= 1 && this.segT >= 0.9) Sound.speak(NUM_WORD[now] || String(now), { rate: 1.05 });
+      if (now < shown(before) && now >= 1 && this.segT >= Math.max(0.9, this.sayUntil || 0)) Sound.speak(NUM_WORD[now] || String(now), { rate: 1.05 });
     }
     render() {
       const s = this.segs[this.idx];
@@ -407,10 +409,10 @@
       $('[data-act="prev"]', this.root).disabled = i === 0;
       // voice + sound
       if (it.kind === 'prep') Sound.speak(`Get ready. ${nxt ? 'First up: ' + nxt.name : ''}`);
-      else if (isRest) { Sound.ding(); Sound.speak(it.say || (nxt ? (it.trans ? `Next: ${nxt.name}` : `Rest for ${Math.round(it.sec)} seconds. Next up: ${nxt.name}`) : 'Rest'), { rate: 0.95 }); }
-      else if (it.kind === 'work') { Sound.go(); Sound.vibrate(60); Sound.speak(`${it.name}. ${it.sec} seconds. Go!`); }
+      else if (isRest) { Sound.ding(); Sound.speak(it.say || (nxt ? (it.trans ? `Next: ${nxt.name}${nxt.side ? `, ${nxt.side} side` : ''}` : `Rest for ${Sound.sayTime(it.sec)}. Next up: ${nxt.name}`) : 'Rest'), { rate: 0.95 }); }
+      else if (it.kind === 'work') { Sound.go(); Sound.vibrate(60); Sound.speak(`${it.name}. ${Sound.sayTime(it.sec)}. Go!`); }
       else if (it.kind === 'step') { Sound.ding(); Sound.speak(`${it.breath}. ${it.name}`, { rate: 1 }); }
-      else if (it.kind === 'pose') { Sound.ding(); Sound.speak(`${it.name}${it.sub ? ', ' + it.sub : ''}. ${it.cues && it.cues[0] ? it.cues[0] : ''}`, { rate: 0.92 }); }
+      else if (it.kind === 'pose') { Sound.ding(); Sound.speak(`${it.name}${it.side ? `, ${it.side} side` : ''}. ${it.cues && it.cues[0] ? it.cues[0] : ''}`, { rate: 0.92 }); }
       this.render();
     }
     update(dt) {
@@ -477,7 +479,7 @@
 
   function poseItem(y, sec, flip, side) {
     const demo = y.flowFrames ? { frames: y.flowFrames, anchor: 'rhand' } : { pose: y.pose, flip };
-    return { kind: 'pose', name: y.name, sub: side ? `${y.sk} · ${side} side` : y.sk, sec, demo, cues: [y.cue].concat(y.steps) };
+    return { kind: 'pose', name: y.name, side: side ? side.toLowerCase() : '', sub: side ? `${y.sk} · ${side} side` : y.sk, sec, demo, cues: [y.cue].concat(y.steps) };
   }
   const transition = (sec, cue) => ({ kind: 'rest', name: 'Transition — move slowly into the next pose', badge: 'TRANSITION · NEXT', sec, trans: true, cues: cue ? [cue] : null });
 

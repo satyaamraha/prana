@@ -4,7 +4,8 @@
 
   // ===========================================================================
   // Breathing exercises
-  // phase tuple: [kind, seconds, label?]   kinds: in, in2, hold, out, holdOut
+  // phase tuple: [kind, seconds, label?, say?]   say = what the voice says when the label doesn't read well aloud
+  // kinds: in, in2, hold, out, holdOut
   // ===========================================================================
   const BREATHS = [
     {
@@ -16,7 +17,7 @@
     },
     {
       id: '478', name: '4-7-8 Relaxing Breath', tag: 'A natural tranquilliser for sleep', cat: 'sleep', level: 'Beginner', minutes: 3,
-      phases: [['in', 4], ['hold', 7], ['out', 8, 'Exhale — whoosh']],
+      phases: [['in', 4], ['hold', 7], ['out', 8, 'Exhale — whoosh', 'Exhale through the mouth']],
       about: 'A long hold and an even longer exhale strongly activate the parasympathetic "rest and digest" system. Great in bed or before a stressful moment.',
       steps: ['Rest the tip of your tongue behind your upper front teeth.', 'Inhale quietly through the nose for 4.', 'Hold for 7.', 'Exhale through the mouth with a soft whoosh for 8.'],
       benefits: ['Helps you fall asleep', 'Eases anxiety', 'Slows a racing mind'],
@@ -46,14 +47,14 @@
     },
     {
       id: 'bhramari', name: 'Bhramari', sub: 'Humming Bee Breath', tag: 'Hum the noise away', cat: 'calm', level: 'Beginner', minutes: 3,
-      phases: [['in', 4], ['out', 8, 'Hum “mmmm”']],
+      phases: [['in', 4], ['out', 8, 'Hum softly', 'Hum softly']],
       about: 'Exhaling with a gentle hum creates a soothing vibration and lengthens the out-breath. Humming also boosts nitric oxide in the sinuses.',
-      steps: ['Close your eyes; you may cover your ears with your thumbs.', 'Inhale through the nose.', 'Exhale making a steady, low “mmmm” like a bee.', 'Feel the vibration in your face and head.'],
+      steps: ['Close your eyes; you may cover your ears with your thumbs.', 'Inhale through the nose.', 'Exhale with a steady, low hum, like a bee.', 'Feel the vibration in your face and head.'],
       benefits: ['Quietens mental chatter', 'Relieves tension', 'Soothes before sleep']
     },
     {
       id: 'ujjayi', name: 'Ujjayi', sub: 'Ocean Breath', tag: 'The yogi’s focusing breath', cat: 'focus', level: 'Intermediate', minutes: 5,
-      phases: [['in', 5, 'Inhale — ocean sound'], ['out', 6, 'Exhale — ocean sound']],
+      phases: [['in', 5, 'Inhale — ocean sound', 'Breathe in'], ['out', 6, 'Exhale — ocean sound', 'Breathe out']],
       about: 'A slight narrowing at the back of the throat makes a soft ocean sound, slowing the breath and anchoring attention. Used throughout vinyasa yoga.',
       steps: ['Breathe through the nose.', 'Gently constrict the back of the throat as if fogging a mirror.', 'Keep the ocean sound smooth on both inhale and exhale.', 'Let the sound be audible to you, not the room.'],
       benefits: ['Builds focus', 'Warms the body', 'Regulates pace during yoga']
@@ -108,7 +109,7 @@
   const LABELS = { in: 'Breathe in', in2: 'Sip in', hold: 'Hold', out: 'Breathe out', holdOut: 'Hold empty', rest: 'Breathe naturally' };
 
   function phasesToSegs(phases, cycleIdx) {
-    return phases.map(([k, d, label]) => ({ k, d, label: label || LABELS[k], cycle: cycleIdx }));
+    return phases.map(([k, d, label, say]) => ({ k, d, label: label || LABELS[k], say, cycle: cycleIdx }));
   }
 
   const restSeg = (d, sub) => ({ k: 'rest', d, label: 'Rest', sub: sub || 'Breathe naturally. The next round starts soon.', isRest: true });
@@ -195,7 +196,7 @@
         { k: 'rest', d: 15, label: 'Breathe normally', sub: 'Relaxed, through the nose.' },
         { k: 'in', d: 3, label: 'Normal breath in' },
         { k: 'out', d: 3, label: 'Normal breath out', sub: 'Do not empty fully.' },
-        { k: 'free', label: 'Hold — pinch nose', scale: 0.5, rec: 'bolt', sub: 'Tap at the first clear urge to breathe.' },
+        { k: 'free', label: 'Hold — pinch nose', say: 'Pinch your nose and hold', scale: 0.5, rec: 'bolt', sub: 'Tap at the first clear urge to breathe.' },
         { k: 'rest', d: 10, label: 'Breathe calmly', sub: 'Your first breath should be calm. If you gasp, you held too long.' }
       ]
     },

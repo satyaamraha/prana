@@ -148,10 +148,32 @@
     if (!v) v = voices.find((x) => /^en/i.test(x.lang));
     return v || null;
   }
+  /** A length of time the way a person says it: 45 → "45 seconds", 90 → "90 seconds", 150 → "2 minutes 30 seconds". */
+  function sayTime(sec) {
+    sec = Math.round(sec);
+    const unit = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    if (sec < 120 && sec !== 60) return unit(sec, 'second');
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return unit(m, 'minute') + (s ? ' ' + unit(s, 'second') : '');
+  }
+  const ROMAN = { I: 'one', II: 'two', III: 'three' };
+  /** On-screen text → words. Speech engines read symbols, clock-style times and numerals literally. */
+  function spoken(text) {
+    return String(text)
+      .replace(/\b(\d{1,2}):(\d\d)\b/g, (_, m, s) => sayTime(+m * 60 + +s))
+      .replace(/\b(\d+)s\b/g, (_, n) => sayTime(+n))
+      .replace(/\b(Warrior|Virabhadrasana) (III|II|I)\b/g, (_, w, n) => `${w} ${ROMAN[n]}`)
+      .replace(/CO₂/g, 'carbon dioxide').replace(/O₂/g, 'oxygen')
+      .replace(/(\d)\s*×\s*(?=\d)/g, '$1 times ')
+      .replace(/[“”"()]/g, (c) => (c === '(' ? ', ' : ''))
+      .replace(/(\S)–(?=\S)/g, '$1 ')
+      .replace(/\s*[·—–]\s*/g, ', ')
+      .replace(/\s+([,.])/g, '$1').replace(/,\s*(?=[,.])/g, '').replace(/\s+/g, ' ').trim();
+  }
   function speak(text, o = {}) {
     if (!hasTTS || !Store.data.settings.voice || !text) return;
     if (o.interrupt !== false) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(spoken(text));
     const v = pickVoice();
     if (v) { u.voice = v; u.lang = v.lang; }
     u.rate = o.rate || 0.95; u.pitch = o.pitch || 1; u.volume = 1;
@@ -172,7 +194,7 @@
   window.Sound = {
     unlock: ac, tone, bell, breath, tick, beep, go, ding, success,
     ambientStart, ambientStop, ambientOn, ambientVolume,
-    speak, hush, get voices() { return voices; }, hasTTS,
+    speak, spoken, sayTime, hush, get voices() { return voices; }, hasTTS,
     vibrate, keepAwake, releaseAwake
   };
 })();
